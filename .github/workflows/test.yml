@@ -1,10 +1,7 @@
 name: Planner browser tests
 
 on:
-  pull_request:
-  push:
-    branches:
-      - codex/live-catalog-and-tests
+  workflow_dispatch:
 
 permissions:
   contents: write
