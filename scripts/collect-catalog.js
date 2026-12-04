@@ -17,6 +17,10 @@ async function collectCards(page) {
 
   const found = clean(await page.locator('body').innerText()).match(/(\d+) Courses Found/i);
   const expected = found ? Number(found[1]) : 0;
+  const stableUrl = new URL(page.url());
+  stableUrl.searchParams.set('sort', 'subject_catalog');
+  stableUrl.searchParams.set('page', '1');
+  await page.goto(stableUrl.toString(), { waitUntil: 'domcontentloaded', timeout: 120000 });
   const courses = new Map();
   const visited = new Set();
   let number = 1;
