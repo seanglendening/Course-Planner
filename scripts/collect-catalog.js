@@ -17,13 +17,14 @@ async function collectCards(page) {
 
   const found = clean(await page.locator('body').innerText()).match(/(\d+) Courses Found/i);
   const expected = found ? Number(found[1]) : 0;
-  const base = new URL(page.url());
   const courses = new Map();
-  const pages = Math.max(1, Math.ceil(expected / 25));
+  const visited = new Set();
+  let number = 1;
 
-  for (let number = 1; number <= pages; number++) {
-    base.searchParams.set('page', String(number));
-    await page.goto(base.toString(), { waitUntil: 'domcontentloaded', timeout: 120000 });
+  while (true) {
+    const current = page.url();
+    if (visited.has(current)) throw new Error(`Pagination loop detected at ${current}`);
+    visited.add(current);
     await page.waitForSelector('.course-card', { timeout: 60000 });
     const records = await page.locator('.course-card').evaluateAll((cards, term) => cards.map(card => {
       const cleanText = value => String(value || '').replace(/\s+/g, ' ').trim();
@@ -54,7 +55,16 @@ async function collectCards(page) {
       };
     }), TERM);
     for (const record of records) if (record.url) courses.set(record.url, record);
-    console.log('PAGE', number, 'UNIQUE', courses.size);
+    console.log('PAGE', number, 'UNIQUE', courses.size, 'URL', current);
+
+    const next = page.locator('a').filter({ hasText: /^Next$/ }).last();
+    if (!await next.count()) break;
+    const href = await next.getAttribute('href');
+    if (!href) break;
+    const target = new URL(href, page.url()).href;
+    if (visited.has(target)) break;
+    await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 120000 });
+    number++;
   }
 
   if (expected && courses.size !== expected) {
