@@ -27,6 +27,11 @@ const { chromium } = require('@playwright/test');
   if(await search.count()) await search.click();
   await page.waitForTimeout(10000);
   console.log('COURSE_LINKS_AFTER', await page.locator('a[href*="/course/"]').count());
+  const firstLink=page.locator('a[href*="/course/"]').first();
+  console.log('FIRST_LINK', await firstLink.getAttribute('href'));
+  console.log('FIRST_CARD_HTML', (await firstLink.evaluate(el => {
+    let p=el; for(let i=0;i<6&&p.parentElement;i++) p=p.parentElement; return p.outerHTML;
+  })).slice(0,12000));
   console.log('BODY_SAMPLE', (await page.locator('body').innerText()).slice(0,4000));
   await browser.close();
 })().catch(error => { console.error(error); process.exit(1); });
