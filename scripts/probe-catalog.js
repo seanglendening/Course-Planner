@@ -18,7 +18,7 @@ const { chromium } = require('@playwright/test');
   for (let i=0;i<selects.length;i++) {
     const match=selects[i].options.find(o=>o.text.includes('2027 Spring'));
     if(match) {
-      await page.locator('select').nth(i).selectOption(match.value);
+      await page.locator('select').nth(i).selectOption(match.value, { force: true });
       console.log('SELECTED_TERM', i, match);
       break;
     }
