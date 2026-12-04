@@ -61,7 +61,7 @@ async function collectCards(page) {
     if (!await next.count()) break;
     if (await next.isDisabled().catch(() => false)) break;
     const before = page.url();
-    await next.click();
+    await next.locator('..').click({ force: true });
     await page.waitForTimeout(1500);
     if (page.url() === before) break;
     number++;
