@@ -57,13 +57,13 @@ async function collectCards(page) {
     for (const record of records) if (record.url) courses.set(record.url, record);
     console.log('PAGE', number, 'UNIQUE', courses.size, 'URL', current);
 
-    const next = page.locator('a').filter({ hasText: /^Next$/ }).last();
+    const next = page.getByText(/^Next$/).last();
     if (!await next.count()) break;
-    const href = await next.getAttribute('href');
-    if (!href) break;
-    const target = new URL(href, page.url()).href;
-    if (visited.has(target)) break;
-    await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 120000 });
+    if (await next.isDisabled().catch(() => false)) break;
+    const before = page.url();
+    await next.click();
+    await page.waitForTimeout(1500);
+    if (page.url() === before) break;
     number++;
   }
 
