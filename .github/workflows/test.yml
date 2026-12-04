@@ -1,0 +1,22 @@
+name: Planner browser tests
+
+on:
+  pull_request:
+  push:
+    branches:
+      - codex/live-catalog-and-tests
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: npx http-server . -p 4173 &
+      - run: npx wait-on http://127.0.0.1:4173
+      - run: npm test
